@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRISM Risk Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .factor-section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .factor-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .radio-group {
+            margin: 10px 0;
+        }
+        .radio-option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+        }
+        .radio-option:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+        .radio-option input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 3px;
+            cursor: pointer;
+        }
+        .radio-option label {
+            cursor: pointer;
+            flex: 1;
+        }
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+        }
+        .score-number {
+            font-size: 64px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .tier-display {
+            font-size: 24px;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .tier-critical {
+            background: #ff6b6b;
+        }
+        .tier-high {
+            background: #ffa07a;
+        }
+        .tier-medium {
+            background: #ffd93d;
+            color: #333;
+        }
+        .tier-low {
+            background: #6bcf7f;
+        }
+        .requirements-list {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        .requirements-list ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        button {
+            background: white;
+            color: #667eea;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> PRISM Risk Assessment Calculator</h1>
+        <p>Answer each question to calculate your AI system's risk score and determine appropriate governance requirements.</p>
+
+        <div class="factor-section">
+            <div class="factor-title">P - Purpose Impact</div>
+            <p style="color: #666; margin-bottom: 15px;">How significantly does the system affect individuals' opportunities or access?</p>
+            <div class="radio-group" id="purpose">
+                <div class="radio-option">
+                    <input type="radio" name="purpose" value="5" id="p5">
+                    <label for="p5"><strong>5 - Critical:</strong> Affects fundamental opportunities (employment, education, credit, healthcare access)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="purpose" value="4" id="p4">
+                    <label for="p4"><strong>4 - High:</strong> Significantly influences important decisions (service eligibility, resource allocation)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="purpose" value="3" id="p3">
+                    <label for="p3"><strong>3 - Moderate:</strong> Affects convenience or experience (recommendations, rankings)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="purpose" value="2" id="p2">
+                    <label for="p2"><strong>2 - Low:</strong> Minor personalisation (content suggestions, UI customisation)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="purpose" value="1" id="p1">
+                    <label for="p1"><strong>1 - Minimal:</strong> No direct individual impact (analytics, internal tools)</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="factor-section">
+            <div class="factor-title">R - Rights at Stake</div>
+            <p style="color: #666; margin-bottom: 15px;">What fundamental rights could be impacted?</p>
+            <div class="radio-group" id="rights">
+                <div class="radio-option">
+                    <input type="radio" name="rights" value="5" id="r5">
+                    <label for="r5"><strong>5 - Critical:</strong> Multiple fundamental rights (non-discrimination + privacy + due process)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="rights" value="4" id="r4">
+                    <label for="r4"><strong>4 - High:</strong> Core anti-discrimination rights at stake</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="rights" value="3" id="r3">
+                    <label for="r3"><strong>3 - Moderate:</strong> Privacy or data protection rights affected</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="rights" value="2" id="r2">
+                    <label for="r2"><strong>2 - Low:</strong> Transparency or information rights</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="rights" value="1" id="r1">
+                    <label for="r1"><strong>1 - Minimal:</strong> No significant rights implications</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="factor-section">
+            <div class="factor-title">I - Individual Scale</div>
+            <p style="color: #666; margin-bottom: 15px;">How many individuals are affected?</p>
+            <div class="radio-group" id="scale">
+                <div class="radio-option">
+                    <input type="radio" name="scale" value="5" id="i5">
+                    <label for="i5"><strong>5 - Mass Scale:</strong> >1 million individuals</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="scale" value="4" id="i4">
+                    <label for="i4"><strong>4 - Large:</strong> 100,000 - 1 million individuals</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="scale" value="3" id="i3">
+                    <label for="i3"><strong>3 - Moderate:</strong> 10,000 - 100,000 individuals</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="scale" value="2" id="i2">
+                    <label for="i2"><strong>2 - Small:</strong> 1,000 - 10,000 individuals</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="scale" value="1" id="i1">
+                    <label for="i1"><strong>1 - Minimal:</strong> <1,000 individuals</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="factor-section">
+            <div class="factor-title">S - Sensitivity</div>
+            <p style="color: #666; margin-bottom: 15px;">Does the system process special category data or affect vulnerable groups?</p>
+            <div class="radio-group" id="sensitivity">
+                <div class="radio-option">
+                    <input type="radio" name="sensitivity" value="5" id="s5">
+                    <label for="s5"><strong>5 - Extremely Sensitive:</strong> Vulnerable groups + special category data (e.g., children's health data)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="sensitivity" value="4" id="s4">
+                    <label for="s4"><strong>4 - High Sensitivity:</strong> Special category data (health, biometric, racial/ethnic origin)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="sensitivity" value="3" id="s3">
+                    <label for="s3"><strong>3 - Moderate:</strong> Particularly vulnerable groups (children, elderly, disabled)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="sensitivity" value="2" id="s2">
+                    <label for="s2"><strong>2 - Some Sensitivity:</strong> Personal data that's identifiable but not special category</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="sensitivity" value="1" id="s1">
+                    <label for="s1"><strong>1 - Low Sensitivity:</strong> Anonymous or aggregate data only</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="factor-section">
+            <div class="factor-title">M - Mitigation Controls</div>
+            <p style="color: #666; margin-bottom: 15px;">What safeguards are already in place? (Reduces risk score)</p>
+            <div class="radio-group" id="mitigation">
+                <div class="radio-option">
+                    <input type="radio" name="mitigation" value="4" id="m4">
+                    <label for="m4"><strong>4 - Comprehensive:</strong> Human oversight + explainability + appeal mechanism + ongoing monitoring</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="mitigation" value="3" id="m3">
+                    <label for="m3"><strong>3 - Strong:</strong> Human oversight + either explainability OR appeal mechanism</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="mitigation" value="2" id="m2">
+                    <label for="m2"><strong>2 - Moderate:</strong> Some human oversight or basic transparency measures</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="mitigation" value="1" id="m1">
+                    <label for="m1"><strong>1 - Minimal:</strong> Basic logging or documentation only</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="mitigation" value="0" id="m0">
+                    <label for="m0"><strong>0 - None:</strong> No specific mitigation controls in place</label>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="calculateRisk()">Calculate Risk Score</button>
+
+        <div class="score-display" id="results">
+            <div class="score-number" id="scoreNumber">--</div>
+            <div class="tier-display" id="tierDisplay">Complete assessment above</div>
+            <div class="requirements-list" id="requirements"></div>
+            <button onclick="location.reload()">Reset Assessment</button>
+        </div>
+    </div>
+
+    <script>
+        function calculateRisk() {
+            const purpose = document.querySelector('input[name="purpose"]:checked');
+            const rights = document.querySelector('input[name="rights"]:checked');
+            const scale = document.querySelector('input[name="scale"]:checked');
+            const sensitivity = document.querySelector('input[name="sensitivity"]:checked');
+            const mitigation = document.querySelector('input[name="mitigation"]:checked');
+
+            if (!purpose || !rights || !scale || !sensitivity || !mitigation) {
+                alert('Please answer all questions before calculating.');
+                return;
+            }
+
+            const p = parseInt(purpose.value);
+            const r = parseInt(rights.value);
+            const i = parseInt(scale.value);
+            const s = parseInt(sensitivity.value);
+            const m = parseInt(mitigation.value);
+
+            const riskScore = p + r + i + s - m;
+
+            let tier, tierClass, aiActCategory, requirements;
+
+            if (riskScore >= 16) {
+                tier = "Critical (Tier 1)";
+                tierClass = "tier-critical";
+                aiActCategory = "High-Risk + Special Scrutiny";
+                requirements = `
+                    <h3>Mandatory Requirements:</h3>
+                    <ul>
+                        <li>External conformity assessment</li>
+                        <li>Independent third-party bias audit</li>
+                        <li>Data Protection Impact Assessment (DPIA)</li>
+                        <li>Quarterly fairness reviews</li>
+                        <li>Board-level oversight</li>
+                        <li>Comprehensive technical documentation</li>
+                        <li>Real-time monitoring with alerts</li>
+                        <li>Public transparency reporting</li>
+                    </ul>
+                `;
+            } else if (riskScore >= 11) {
+                tier = "High (Tier 2)";
+                tierClass = "tier-high";
+                aiActCategory = "High-Risk";
+                requirements = `
+                    <h3>Mandatory Requirements:</h3>
+                    <ul>
+                        <li>Internal conformity assessment</li>
+                        <li>External peer review</li>
+                        <li>Annual independent audits</li>
+                        <li>Executive-level oversight</li>
+                        <li>Technical documentation</li>
+                        <li>Continuous monitoring</li>
+                        <li>Human oversight mechanisms</li>
+                    </ul>
+                `;
+            } else if (riskScore >= 6) {
+                tier = "Medium (Tier 3)";
+                tierClass = "tier-medium";
+                aiActCategory = "Limited Risk";
+                requirements = `
+                    <h3>Mandatory Requirements:</h3>
+                    <ul>
+                        <li>Self-assessment</li>
+                        <li>Model card documentation</li>
+                        <li>Monitoring plan</li>
+                        <li>Product director approval</li>
+                        <li>Basic fairness testing</li>
+                        <li>Transparency disclosures</li>
+                    </ul>
+                `;
+            } else {
+                tier = "Low (Tier 4)";
+                tierClass = "tier-low";
+                aiActCategory = "Minimal Risk";
+                requirements = `
+                    <h3>Mandatory Requirements:</h3>
+                    <ul>
+                        <li>Lightweight compliance checklist</li>
+                        <li>Basic documentation</li>
+                        <li>Team lead approval</li>
+                        <li>Standard quality assurance</li>
+                    </ul>
+                `;
+            }
+
+            document.getElementById('scoreNumber').textContent = riskScore;
+            document.getElementById('tierDisplay').className = `tier-display ${tierClass}`;
+            document.getElementById('tierDisplay').textContent = `${tier} - ${aiActCategory}`;
+            document.getElementById('requirements').innerHTML = requirements;
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
